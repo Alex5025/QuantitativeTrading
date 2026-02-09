@@ -1,0 +1,38 @@
+spring:
+  config:
+    activate:
+      on-profile: test
+  
+  # H2 記憶體資料庫設定
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  
+  # JPA 設定
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+  
+  # 停用 Liquibase
+  liquibase:
+    enabled: false
+  
+  # Redis 設定（使用嵌入式）
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  
+  # RabbitMQ 設定（測試時可停用）
+  rabbitmq:
+    host: localhost
+    port: 5672
+
+# Logging 設定
+logging:
+  level:
+    '[com.trading]': DEBUG
+    '[org.hibernate.SQL]': DEBUG

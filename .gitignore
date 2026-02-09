@@ -1,0 +1,64 @@
+# .gitignore
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.project
+.classpath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# 環境變數
+.env
+.env.local
+
+# Spring Boot
+spring-boot-*.log
+
+# 測試
+*.class
+*.jar
+*.war
+*.ear
+
+# 暫存檔案
+*.tmp
+*.bak
+*.swp
+*~.nib
+
+# 資料庫
+*.db
+*.sqlite
+
+# Docker
+
+# Docker volumes 資料（保留目錄結構）
+volumes/postgres/*
+!volumes/postgres/.gitkeep
+volumes/redis/*
+!volumes/redis/.gitkeep
+volumes/rabbitmq/*
+!volumes/rabbitmq/.gitkeep

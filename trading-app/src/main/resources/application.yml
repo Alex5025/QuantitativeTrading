@@ -1,0 +1,82 @@
+spring:
+  application:
+    name: quantitative-trading
+  
+  # 時區設定
+  jackson:
+    time-zone: Asia/Taipei
+    date-format: yyyy-MM-dd HH:mm:ss
+  
+  # JPA 設定
+  jpa:
+    open-in-view: false
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        '[format_sql]': true
+        '[use_sql_comments]': true
+  
+  # Liquibase 設定
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    enabled: true
+  
+  # Redis 設定
+  data:
+    redis:
+      repositories:
+        enabled: false
+  
+  # RabbitMQ 設定
+  rabbitmq:
+    listener:
+      simple:
+        retry:
+          enabled: true
+          initial-interval: 3000
+          max-attempts: 3
+
+# Server 設定
+server:
+  port: 8080
+  compression:
+    enabled: true
+  error:
+    include-message: always
+
+# Actuator 設定
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# OpenAPI 設定
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+# Logging 設定
+logging:
+  level:
+    root: INFO
+    '[com.trading]': DEBUG
+    '[org.springframework.web]': INFO
+    '[org.springframework.security]': INFO
+    '[org.hibernate.SQL]': DEBUG
+    '[org.hibernate.type.descriptor.sql.BasicBinder]': TRACE
+    '[org.springframework.data.redis]': INFO
+    '[org.springframework.amqp]': INFO
+    liquibase: INFO

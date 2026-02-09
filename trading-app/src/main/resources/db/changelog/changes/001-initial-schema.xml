@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="001-create-stocks-table" author="trading-system">
+        <comment>建立股票主檔資料表</comment>
+        <createTable tableName="stocks">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="symbol" type="VARCHAR(20)">
+                <constraints nullable="false" unique="true" />
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false" />
+            </column>
+            <column name="exchange" type="VARCHAR(50)" />
+            <column name="currency" type="VARCHAR(10)" defaultValue="TWD" />
+            <column name="current_price" type="DECIMAL(15,4)" />
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" />
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" />
+        </createTable>
+        <createIndex tableName="stocks" indexName="idx_stocks_symbol">
+            <column name="symbol" />
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="002-create-trades-table" author="trading-system">
+        <comment>建立交易執行紀錄資料表</comment>
+        <createTable tableName="trades">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="stock_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_trades_stock"
+                    references="stocks(id)" />
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false" />
+            </column>
+            <column name="trade_type" type="VARCHAR(10)">
+                <constraints nullable="false" />
+            </column>
+            <column name="quantity" type="INTEGER">
+                <constraints nullable="false" />
+            </column>
+            <column name="price" type="DECIMAL(15,4)">
+                <constraints nullable="false" />
+            </column>
+            <column name="total_amount" type="DECIMAL(15,4)">
+                <constraints nullable="false" />
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="PENDING" />
+            <column name="executed_at" type="TIMESTAMP" />
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" />
+        </createTable>
+        <createIndex tableName="trades" indexName="idx_trades_user_id">
+            <column name="user_id" />
+        </createIndex>
+        <createIndex tableName="trades" indexName="idx_trades_status">
+            <column name="status" />
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="003-create-strategies-table" author="trading-system">
+        <comment>建立交易策略定義資料表</comment>
+        <createTable tableName="strategies">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false" />
+            </column>
+            <column name="description" type="TEXT" />
+            <column name="strategy_type" type="VARCHAR(50)">
+                <constraints nullable="false" />
+            </column>
+            <column name="parameters" type="JSONB" />
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true" />
+            <column name="created_by" type="VARCHAR(100)" />
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" />
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" />
+        </createTable>
+    </changeSet>
+
+    <changeSet id="004-create-portfolios-table" author="trading-system">
+        <comment>建立使用者投資組合持股資料表</comment>
+        <createTable tableName="portfolios">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false" />
+            </column>
+            <column name="stock_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_portfolios_stock"
+                    references="stocks(id)" />
+            </column>
+            <column name="quantity" type="INTEGER">
+                <constraints nullable="false" />
+            </column>
+            <column name="average_cost" type="DECIMAL(15,4)">
+                <constraints nullable="false" />
+            </column>
+            <column name="total_cost" type="DECIMAL(15,4)">
+                <constraints nullable="false" />
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" />
+        </createTable>
+        <addUniqueConstraint tableName="portfolios" columnNames="user_id,stock_id"
+            constraintName="uk_portfolios_user_stock" />
+        <createIndex tableName="portfolios" indexName="idx_portfolios_user_id">
+            <column name="user_id" />
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="005-create-price-history-table" author="trading-system">
+        <comment>建立歷史價格資料表</comment>
+        <createTable tableName="price_history">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="stock_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_price_history_stock"
+                    references="stocks(id)" />
+            </column>
+            <column name="price_date" type="DATE">
+                <constraints nullable="false" />
+            </column>
+            <column name="open_price" type="DECIMAL(15,4)" />
+            <column name="high_price" type="DECIMAL(15,4)" />
+            <column name="low_price" type="DECIMAL(15,4)" />
+            <column name="close_price" type="DECIMAL(15,4)" />
+            <column name="volume" type="BIGINT" />
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" />
+        </createTable>
+        <addUniqueConstraint tableName="price_history" columnNames="stock_id,price_date"
+            constraintName="uk_price_history_stock_date" />
+        <createIndex tableName="price_history" indexName="idx_price_history_date">
+            <column name="price_date" />
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

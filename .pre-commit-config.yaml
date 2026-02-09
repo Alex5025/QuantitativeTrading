@@ -1,0 +1,46 @@
+# Pre-commit 設定檔
+
+repos:
+  # 基本檢查
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+        name: 移除行尾空白
+      - id: end-of-file-fixer
+        name: 檔案結尾修正
+      - id: check-yaml
+        name: YAML 格式驗證
+      - id: check-added-large-files
+        name: 大型檔案檢查
+        args: ['--maxkb=1000']
+      - id: check-merge-conflict
+        name: 合併衝突檢查
+
+  # Maven Spotless 程式碼格式化
+  - repo: local
+    hooks:
+      - id: spotless
+        name: Maven Spotless 格式化
+        entry: mvn spotless:apply
+        language: system
+        pass_filenames: false
+        files: \.java$
+
+  # Checkstyle 檢查
+  - repo: local
+    hooks:
+      - id: checkstyle
+        name: Checkstyle 檢查
+        entry: mvn checkstyle:check
+        language: system
+        pass_filenames: false
+        files: \.java$
+
+  # Commit 訊息規範檢查
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.0.0
+    hooks:
+      - id: conventional-pre-commit
+        name: Commit 訊息規範檢查
+        stages: [commit-msg]

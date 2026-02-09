@@ -1,0 +1,70 @@
+spring:
+  config:
+    activate:
+      on-profile: dev
+  
+  # PostgreSQL 資料庫設定
+  datasource:
+    url: jdbc:postgresql://localhost:5432/trading_db
+    username: trading_user
+    password: trading_pass
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+  
+  # JPA 設定
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        '[format_sql]': true
+  
+  # Redis 設定
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 2
+  
+  # RabbitMQ 設定
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+
+# LINE Bot 設定
+line:
+  bot:
+    channel-token: ${LINE_CHANNEL_TOKEN:your-line-channel-token}
+    channel-secret: ${LINE_CHANNEL_SECRET:your-line-channel-secret}
+    handler:
+      path: /line/webhook
+
+# Telegram Bot 設定
+telegram:
+  bot:
+    token: ${TELEGRAM_BOT_TOKEN:your-telegram-bot-token}
+    username: ${TELEGRAM_BOT_USERNAME:your-bot-username}
+
+# X/Twitter 設定
+twitter:
+  api:
+    key: ${TWITTER_API_KEY:your-twitter-api-key}
+    secret: ${TWITTER_API_SECRET:your-twitter-api-secret}
+    '[access-token]': ${TWITTER_ACCESS_TOKEN:your-twitter-access-token}
+    '[access-token-secret]': ${TWITTER_ACCESS_TOKEN_SECRET:your-twitter-access-token-secret}
+
+# Logging 設定
+logging:
+  level:
+    '[com.trading]': DEBUG
+    '[org.springframework.web]': DEBUG
